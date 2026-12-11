@@ -262,11 +262,14 @@ export default function WorkMethodCarousel() {
 
           {/* ─── Coluna Direita: Carrossel Vertical 3D em Gradiente ─── */}
           <div className="lg:col-span-7 flex flex-col items-center">
-            {/* Controlos Anterior / Próximo centrados em cima do carrossel */}
-            <div className="mb-3 sm:mb-4 flex items-center justify-center gap-3">
+            {/* Controlos Anterior / Próximo centrados em cima do carrossel (sempre acima dos cartões) */}
+            <div className="relative z-40 mb-3 sm:mb-5 flex items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => stepBy(-1)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  stepBy(-1);
+                }}
                 aria-label={locale === "pt" ? "Fase anterior" : "Previous stage"}
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-black/[0.09] bg-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_12px_-6px_rgba(15,23,42,0.14)] flex items-center justify-center text-foreground hover:bg-foreground hover:text-white hover:border-foreground active:scale-95 transition-all cursor-pointer"
               >
@@ -282,7 +285,10 @@ export default function WorkMethodCarousel() {
               </span>
               <button
                 type="button"
-                onClick={() => stepBy(1)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  stepBy(1);
+                }}
                 aria-label={locale === "pt" ? "Próxima fase" : "Next stage"}
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-black/[0.09] bg-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_12px_-6px_rgba(15,23,42,0.14)] flex items-center justify-center text-foreground hover:bg-foreground hover:text-white hover:border-foreground active:scale-95 transition-all cursor-pointer"
               >
@@ -378,7 +384,7 @@ export default function WorkMethodCarousel() {
                 }
               }}
               style={{ perspective: "1200px" }}
-              className="hidden sm:flex relative w-full h-[460px] items-center justify-center select-none focus-visible:outline-none"
+              className="hidden sm:flex relative w-full h-[490px] overflow-hidden items-center justify-center select-none focus-visible:outline-none"
             >
               {PROCESS_STEPS.map((step, index) => {
                 const diff = getCircularDiff(index, activeIndex, total);
@@ -386,18 +392,18 @@ export default function WorkMethodCarousel() {
                 const isAdjacent = Math.abs(diff) === 1;
                 const isOpposite = Math.abs(diff) === 2;
 
-                // Posicionamento vertical em cascata 3D sem saltos do cartão oposto
+                // Posicionamento vertical em cascata 3D contido no palco (sem sobrepor as setas)
                 const yOffset =
                   diff === 0
                     ? 0
                     : diff === -1
-                      ? -86
+                      ? -78
                       : diff === 1
-                        ? 86
+                        ? 78
                         : direction > 0
-                          ? -128
-                          : 128;
-                const scale = isCenter ? 1 : isAdjacent ? 0.91 : 0.8;
+                          ? -116
+                          : 116;
+                const scale = isCenter ? 1 : isAdjacent ? 0.9 : 0.8;
                 const rotateX = prefersReducedMotion
                   ? 0
                   : diff === 0
@@ -415,8 +421,9 @@ export default function WorkMethodCarousel() {
                 return (
                   <motion.article
                     key={step.id}
+                    aria-hidden={isOpposite}
                     onClick={() => {
-                      if (!isCenter) selectIndex(index);
+                      if (isAdjacent) selectIndex(index);
                     }}
                     initial={false}
                     animate={{
@@ -428,13 +435,15 @@ export default function WorkMethodCarousel() {
                     transition={
                       prefersReducedMotion
                         ? { duration: 0.2 }
-                        : { type: "spring", stiffness: 260, damping: 28, mass: 0.8 }
+                        : { type: "spring", stiffness: 280, damping: 30, mass: 0.75 }
                     }
                     style={{
                       zIndex,
                       transformStyle: "preserve-3d",
                     }}
                     className={`absolute w-full max-w-[600px] min-h-[260px] sm:min-h-[325px] rounded-2xl sm:rounded-3xl overflow-hidden border transition-[border-color,box-shadow] duration-300 ${
+                      isOpposite ? "pointer-events-none" : ""
+                    } ${
                       isCenter
                         ? "border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_28px_60px_-24px_rgba(0,105,248,0.34),0_12px_28px_-14px_rgba(192,21,255,0.22)]"
                         : "border-black/[0.08] bg-white/95 shadow-[0_14px_30px_-20px_rgba(15,23,42,0.18)] cursor-pointer hover:border-border-light"

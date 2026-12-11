@@ -1,85 +1,53 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
 
 /**
- * SmoothScroll - inércia física sedosa em toda a página com Lenis.
- * Respeita `prefers-reduced-motion`, atualiza dimensões dinamicamente com
- * ResizeObserver (acordeões/rotas) e pausa quando um modal bloqueia o `body`.
+ * SmoothScroll - delega o scroll normal ao compositor nativo do browser
+ * (resposta imediata a 60/120Hz sem lag nem inércia artificial pesada),
+ * mantendo scroll suave em links de âncora internos (#secção) e reposição
+ * instantânea no topo ao mudar de rota no App Router.
  */
 export default function SmoothScroll() {
   const pathname = usePathname();
-  const lenisRef = useRef<Lenis | null>(null);
 
+  // Repõe o scroll no topo ao navegar entre páginas sem âncora
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return;
-
-    const lenis = new Lenis({
-      duration: 0.95,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.15,
-      anchors: true,
-    });
-    lenisRef.current = lenis;
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-    rafId = window.requestAnimationFrame(raf);
-
-    // Pausa o Lenis automaticamente quando o modal da equipa ou o menu mobile bloqueia o body
-    const syncBodyLock = () => {
-      if (document.body.style.overflow === "hidden") {
-        lenis.stop();
-      } else {
-        lenis.start();
-      }
-    };
-    const mutationObserver = new MutationObserver(syncBodyLock);
-    mutationObserver.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["style"],
-    });
-
-    // Recalcula o limite de scroll sempre que a altura da página muda (ex: acordeões/filtros)
-    let resizeRaf = 0;
-    const resizeObserver = new ResizeObserver(() => {
-      if (resizeRaf !== 0) return;
-      resizeRaf = window.requestAnimationFrame(() => {
-        resizeRaf = 0;
-        lenis.resize();
-      });
-    });
-    resizeObserver.observe(document.body);
-
-    return () => {
-      if (resizeRaf !== 0) window.cancelAnimationFrame(resizeRaf);
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
-
-  // Sincroniza o scroll ao mudar de página no Next.js App Router
-  useEffect(() => {
-    const lenis = lenisRef.current;
-    if (!lenis) return;
     if (!window.location.hash) {
-      lenis.scrollTo(0, { immediate: true });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
-    const id = window.requestAnimationFrame(() => {
-      lenis.resize();
-    });
-    return () => window.cancelAnimationFrame(id);
   }, [pathname]);
+
+  // Scroll suave apenas ao clicar em links de âncora na mesma página (#id)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest<HTMLAnchorElement>("a[href^='#']");
+      if (!anchor) return;
+
+      const hash = anchor.getAttribute("href");
+      if (!hash || hash.length <= 1) return;
+
+      const el = document.getElementById(hash.slice(1));
+      if (!el) return;
+
+      e.preventDefault();
+      el.scrollIntoView({
+        behavior: prefersReduced.matches ? "auto" : "smooth",
+        block: "start",
+      });
+      window.history.pushState(null, "", hash);
+    };
+
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   return null;
 }

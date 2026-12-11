@@ -21,8 +21,8 @@ export default function Hero() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 24,
+    stiffness: 240,
+    damping: 32,
     restDelta: 0.001,
   });
 

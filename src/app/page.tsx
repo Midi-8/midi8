@@ -147,7 +147,6 @@ export default function Home() {
 
       {/* ─── 01. A midi8 ─── */}
       <section id="sobre" className="relative w-full py-14 sm:py-28 px-4 sm:px-6 scroll-mt-16 overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 studio-dot-grid opacity-70" />
         <div className="relative z-10 max-w-7xl w-full mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -214,7 +213,6 @@ export default function Home() {
 
       {/* ─── 04. Contactos ─── */}
       <section id="contacto" className="relative w-full py-14 sm:py-28 px-4 sm:px-6 scroll-mt-16 overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 studio-dot-grid opacity-60" />
         <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-x-16 lg:gap-y-7 items-start">
           {/* Cabeçalho */}
           <motion.div
