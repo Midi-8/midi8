@@ -428,7 +428,7 @@ export default function TeamSection() {
         {/* ─── 6 Membros lado a lado em perspetiva 3D Dock ─── */}
         <div
           style={{ perspective: 1000 }}
-          className="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-5 items-end pt-3 sm:pt-6 pb-2"
+          className="grid grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-5 items-start md:items-end pt-3 sm:pt-6 pb-2"
           onMouseLeave={() => setActiveIndex(null)}
         >
           {teamMembers.map((member, index) => {
