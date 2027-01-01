@@ -33,7 +33,7 @@ export type ContactRequest = {
 
 export type ContactErrors = Partial<Record<keyof ContactRequest, string>>;
 
-export const CONTACT_EMAIL = "midi8.clientes@gmail.com";
+export const CONTACT_EMAIL = "geral@midi8.pt";
 export const CONTACT_PHONE = "+351 930 426 057";
 export const CONTACT_PHONE_HREF = "tel:+351930426057";
 export const SOCIAL = {
